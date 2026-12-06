@@ -518,12 +518,13 @@ function authErr(e){const m={'auth/invalid-email':'That email address is not val
   $('#aform').addEventListener('submit',e=>{e.preventDefault();go(()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value))});
   $('#asign').addEventListener('click',()=>go(async()=>{if(pw.value.length<8)throw{code:'auth/weak-password'};await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value)}));
   $('#aforgot').addEventListener('click',()=>go(async()=>{if(!em.value.trim())throw{code:'auth/invalid-email'};await auth.sendPasswordResetEmail(em.value.trim());const el=$('#aerr');el.textContent='Check your email for a link to reset your password.';el.hidden=false}));
+  let timer=null;
   auth.onAuthStateChanged(async u=>{
-    unsubs.forEach(f=>f());unsubs=[];for(const c of Object.keys(C))C[c]=[];
+    clearTimeout(timer);msg('');unsubs.forEach(f=>f());unsubs=[];for(const c of Object.keys(C))C[c]=[];
     if(!u){uid=null;showAuth(true);render();return}
     uid=u.uid;showAuth(false);pw.value='';
-    const timer=setTimeout(()=>msg("Can't reach your records yet. They'll appear once you have signal."),10000);
-    for(const col of Object.keys(C))unsubs.push(ucol(col).onSnapshot(s=>{C[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){clearTimeout(timer);msg('')}render()},()=>{clearTimeout(timer);msg("Couldn't load your records. Close and reopen MMR.")}));
+    let ok=false;timer=setTimeout(()=>{if(!ok&&uid===u.uid)msg("Can't reach your records yet. They'll appear once you have signal.")},12000);
+    for(const col of Object.keys(C))unsubs.push(ucol(col).onSnapshot({includeMetadataChanges:true},s=>{C[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache&&!ok){ok=true;clearTimeout(timer);msg('')}render()},()=>{clearTimeout(timer);msg("Couldn't load your records. Close and reopen MMR.")}));
     try{const m=await ucol('meta').doc('backup').get();lastBackup=m.exists?m.data().at:0}catch(e){}
     loaded=4;render();
   });
