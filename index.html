@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMR Maintenance</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMR">
+<meta name="theme-color" content="#1b1c1f">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAKKElEQVR4Xu3de2xT1x0H8OPrR+LECUkI0EJKGKtoIWNQEKCEsKkto93SF5BWdF27daq2VSpSN7S/WtFJY9OmTv2jf1TdmDSkbUIToWu0sVE6oFVDKY8+ssI0UtQ2hWQ8ivOwYzuO7TulFznGPvc8ru8zfD/KP0j29S/3/PI9555rG9+8pmYCQKPgtIAeNAegOUAekgOQHCAPyQFIDpCH5AAkB8hDcgCSA+QhOQDJAfKQHIDkAHlIDkBygDwkByA5QB6SA5AcIA/JAUgOkIfkACQHyENyAJID5CE5AMkB8pAcgOQAeUgOQHKAPCQHIDlAHpIDkBwgD8kBSA6Qh+QAJAfIQ3IAkgPkITkAyQHykByA5AB5SA5AcoA8JAcgOUAekgOQHCAPyQG6ArLn5offHFk8f0LkWc931Q1ckT4+IWT7t6MNNTmRl3j6t42Mh03LUjWqSjI5kp7wxZNKNKacvxL45EKwbyCYyfpEzpsg6cFbfev4upakyNE/vhB4sbtO5JGFWprT37kjJvgsdnNMy1IZxid8735U8fr7VX87Vj2aMGFOMOEQejatHVPk+7izPS7YGSbyUKkMFUG1bUnquUeib/3m/E82Docr1DJPkYXNMbch07o4JVVfRVC9d82Y1FNM4aFSRYRD6o86Rrq3DzbPzog8Xo+FzUGIdAxsWJGorRJabZhONrEcLFXQgjmZXdsu3thgvD+sbY71tyVmyAz2g+scmFM0HipV3LyZmZe3XjYwuWusbY6KoHqP8DTR1JhZc4vcNGQiD5UqZfFN6ftbDf7JWdscUjPL5va4T34BayLxmcXxUqVsvW9E6vF5ljdHS3P61pvS3OIUH9nU5sBStJCHSpXS1Ji5ea7Q1lQR6X0OAzrb4zt2N7Cf2N6SLGfpZBbXlnrvz278X3RqsKoq1Mba7NIvjW9sG1u+cJz7669dkjo7GOQ+rIjlyUEIuW/NWDDAuebe7MT2RinXlhpPKaOJqZ8LQ/5T/aHdb9Q89Msbnu+q5456y3x+A5WyoznqIrn1y1mbqtwH2IZbCfcB9tu5v/ZQb5j9uvVityMcSA5COMHwQGucGy22YWeYq0rN+8ubNZzmiBjZPTI5Od79qIJaZXtL8ob6rN4v0LmWfq11UudopvBQqVz//iTEfkxl0AXNcao/9N9zlEIVH9nYRu+ApQvSi5ooa2lVJXt7ItzzYpiHSuUaivtV5qIuPm4kBYw8h61LZ0T19gb0dkWPnak8/7m1F1MeKrVMQzEjA23kOWzd71SnM5TNrPmzMqsWFW+AVobUjtX07Q29kTORh0plq4tk2fuHfQOceYfK/OYYGVMOfkBfPJduQd69MlETpkyHsaRy4L0qE/uAykOlsi1dwNlm7P2YvhZkM785CNFdK9y1MhG5thX0dqz/fqw6lbZjL11vWePCUhnYG/+xpNJzutLAX5olzdFzOly4nZcXDqkdqxL5f1InGs0eK5eihTxUqp6Hvha/a+XUWS21tydCnei5LGmOnEr++nY19bULe7xT505b3/ngqU+NzJEGeKjUQn6FzKnPfmNF4uWtl3Y8doXxi48mlJf2zTBwZgix7N7K3iORJztGSldJyxaO3zx34uxg0K/oXtx2HbHwCpbyh+WFUg/sGCy8Vg3xbkdocirZtrNxOG4wAgw+jevc5cDxPvo8p4XHuq8k59C2xSYyvu6jtjaHJ0oNBtRQwQ/3/BNCMlnfM7tmvvkhZ2edwarmIIR0vUUf4/tbx/yK7hrqYG94yGinG+ahUgV9djnwvRdm7y0vgy1sjtfeq4olKcefWZPd3B6/Yxn9VpwN2xulPFQq18DngV/vqe/YPvf4GSNXKIUsbI5U2rfvOH1Z+uyWaMBPycaLQ/4jp43HoGEeKpUtmyOHesP7T1aNT5iwEWBhc0xekerMLJUh+qz5ytuRrJE7RCbwUKkMfoU8emfswC8GH7tT9INhzqw5CCEffhrqGxB9A5LVd9rYPFQqVzCgPvtw9Mcbh7mPZLM2ORi7paVO9FV+dtnaO21s4jeBHS9VxJMdIw+0lvW2XMsH49WjkZ92DlNXGEVs3t4o5eZSf767IfrFndWgn8yszS5fOH77siR3t+O5R6LHzlRQd6tFWN4cQ/HJ+3Ds/V1CSDypvHbS8jttbG4u9VBveODaNzDMrsv+6vEr7cwPtVdX5p7ZMvTUS7NEWqGU5dPK5IaHwI2SfSeqkrbcaWPzUKmXhv0/eHHWkf9wrlc3rEjc9mUj7y62/BNvmp7T4YtD/vJHxQYeKlXbA922s5G7Z/iUaz/URMjkxferzB3xs4NBY284MJ2HStVEY/4XXuF8NGFdS3LJfP7nypyZVrgzi2036EWwZxZXlarp6omc413lfX/DqMjvXsSONQchpP9S4ITOfbhM1td9lL6R6ggPlarJ5sjv/sm5Kf+tVQnqbU42m5rjiwand8Dh3nA0xlmR2MxDpWq636lmrzwCflX8y7Ty7GuO/Serx1KUlxO5QLCZh0rVpNI+7ueatnw9JvtFUJbvc+Ql077VTzeVfpGIKbeIzOWhUvP+dLjmibtHGZuNM6pym9rifz7M+WxcIfuSg5DJN/KMTxT/mDuuZvFQqZpLw/5/nODsIn53/ajUN6DY2hxgqV2v17KPv2BO5vavCn1NqAbNMX2c6g/pfQA473GZa1o0x7TyB154rLkltVjgi5aQHNPQv96v4n7AWDw8kBzTSk4lfzzIuR65Z3Vi1gzdr8Nw7GoFbLCnJ0LdT8oL+NVHxb5dHskx3cSTit4Ob97khpjO23gL+eY1NU+30wMmQXKALjQHoDlAHpIDkBwgD8kBSA6Qh+QAJAfIQ3IAkgPkITkAyQHykByA5AB5SA5AcoA8JAcgOUAekgOQHCAPyQFIDpCH5AAkB8hDcgCSA+QhOQDJAfKQHIDkAHlIDkBygDwkByA5QB6SA5AcIA/JAUgOkIfkACQHyENyAJID5CE5AMkB8pAcgOQAeb6x/VeftOgJof94pe/3/eKvgmNyufl8Tk0rglUKjrcGx+Ry8/m8Zs2BseRy81gWMqXO4gUp+oPLlPNexJ3HpFytoD+43DmWpcqsk34pi/7gKvO8U7ntmPTmwFqS2xyEuG4s9RjuOd3mQH+gP1jNgf64zvtjahOMQTCXBFcqGhyTy/HzyUkOjWCVguONY3rlfAo1B/qD+1cunoUe+tsQbQ70x3XYHwrmAkFemQtMrHMyOdAfgkw873luPubVaQX9IcjNY1nIlDqn1hzoD0GmnPci7jzmNQtS9Icgd45lqTLrLL5aQX8IKvO8U7ntmJRLWfSHILeNpR7DddL3OdAfggyfdwb3HJPeHLi+FWyO6b03qNsc6A/0B6s50B/XeX/45jXxT4HgLKgRXK/gmIIcPJ+c5JAab43gqAv+zjimg+dTcfC10R+CnBqjyeRw6rXF5yDkhyNjdHVaceS1MWe5PDvxWVmsk3Tfx/R/L7afhbK2bFgAAAAASUVORK5CYII=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shop foreman's clipboard: direct, legible from arm's length, no fluff.
+   IDEA: a work-order board in the truck shop, hazard stripe on the header, big due figures.
+   PICTURE: the working app itself: PM cards with large due dates and miles left.
+   COLOUR and TYPE: asphalt header, safety yellow accent, red overdue, amber soon; Barlow Condensed + Barlow.
+   LAYOUT: one column, sticky tabs, sheets slide up for forms; two columns of cards above 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--panel:light-dark(#f2f2ef,#1c1d20);--ink:light-dark(#17181a,#f1f1ee);--mute:light-dark(#5b5f66,#a4a8ae);--line:light-dark(#d9d9d4,#2e3035);--yel:#f5b800;--asph:#1b1c1f;--red:light-dark(#c3291b,#ff6f5e);--amb:light-dark(#8f5c00,#ffc44d);--ok:light-dark(#2b6a3c,#72d08c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--asph);color:#f4f4f1;position:relative}
+.top::after{content:"";display:block;height:8px;background:repeating-linear-gradient(-45deg,var(--yel) 0 14px,var(--asph) 14px 28px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:16px 14px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-size:44px;color:var(--yel);letter-spacing:.02em}
+.brand span{color:#c9cbcf;font-size:15px}
+.top select,.top .tb{min-height:44px;border-radius:10px;border:1px solid #44474d;background:#26282c;color:#f4f4f1;padding:0 12px}
+.top .tb{font-weight:600}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px}
+.tab{flex:1;min-height:50px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--yel)}
+.note{background:var(--panel);border-left:4px solid var(--yel);padding:10px 14px;margin:14px 0 0;font-size:15px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>MMR</h1><span>Fleet maintenance</span></div>
+  <label for="tf" hidden>Truck</label>
+  <select id="tf" aria-label="Show vehicle"><option value="">All vehicles</option></select>
+  <button class="tb" data-act="trucks">Vehicles</button>
+  <button class="tb" data-act="backup">Account</button>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" data-tab="pm" aria-selected="true">Next PM</button>
+  <button class="tab" role="tab" data-tab="parts" aria-selected="false">Parts</button>
+  <button class="tab" role="tab" data-tab="expenses" aria-selected="false">Expenses</button>
+</div></nav>
+<div class="wrap"><p class="note" id="msg" hidden></p></div>
+
+<style>
+main{padding:18px 0 60px}
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:14px}
+.head h2{font-size:36px;margin-right:auto}
+.add{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--yel);color:#17181a;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 clamp(26px,6vw,38px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.stat small{color:var(--mute);font-size:14px}
+.stat.over b{color:var(--red)}.stat.soon b{color:var(--amb)}
+.grid{display:grid;gap:12px}
+@media(min-width:760px){.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);display:grid;gap:6px}
+.card.over{border-left:6px solid var(--red)}.card.soon{border-left:6px solid var(--amb)}.card.ok{border-left:6px solid var(--ok)}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.card h3{font-size:24px;margin-right:auto}
+.chip{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--panel);white-space:nowrap}
+.chip.over{background:var(--red);color:#fff}.chip.soon{background:var(--amb);color:light-dark(#fff,#17181a)}.chip.ok{color:var(--ok)}
+.due{display:flex;flex-wrap:wrap;gap:4px 22px}
+.due div{display:grid}.due .big{font-size:26px;white-space:nowrap}.due small,.sub{color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;margin-top:4px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--mute)}
+.empty .add{margin-top:12px}
+details.hist{margin-top:22px}details.hist summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.search{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);margin-bottom:12px}
+.list{border-top:1px solid var(--line)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-inline:0;border-top:0;text-align:left;width:100%}
+.li:hover{background:var(--panel)}
+.li .pn{font:700 20px/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.li .amt{font:700 20px/1.1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.li .sub{grid-column:1/-1}
+.rc{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel);border-radius:6px;padding:1px 8px;margin-left:6px}
+.bars{display:grid;gap:8px;margin:0 0 18px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--yel)}
+.bar span:last-child{white-space:nowrap;font-weight:600}
+</style>
+<main class="wrap">
+  <section id="pm" role="tabpanel"></section>
+  <section id="parts" role="tabpanel" hidden></section>
+  <section id="expenses" role="tabpanel" hidden></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px max(4vw,16px) 28px;animation:up .2s ease-out}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.sheet header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sheet h2{font-size:30px;margin-right:auto}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 12px}
+.fld{display:grid;gap:4px}.fld.w{grid-column:1/-1}
+.fld label{font-size:14px;font-weight:600;color:var(--mute)}
+.fld input,.fld select,.fld textarea{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);width:100%}
+.fld textarea{min-height:80px}
+.fact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.fact .add{flex:1}
+.del{color:var(--red)}
+.err{grid-column:1/-1;color:var(--red);font-weight:600;margin:0}
+.rimg{max-width:100%;border-radius:10px;display:block}
+.tlist .li{cursor:default}
+@media(max-width:420px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px max(5vw,16px);background:var(--asph);color:#f4f4f1}
+.auth .box{width:min(420px,100%);display:grid;gap:14px}
+.auth h1{font-size:72px;color:var(--yel)}
+.auth .stripe{height:8px;background:repeating-linear-gradient(-45deg,var(--yel) 0 14px,var(--asph) 14px 28px)}
+.auth input{width:100%;min-height:48px;border-radius:10px;border:1px solid #44474d;background:#26282c;color:#f4f4f1;padding:0 14px}
+.auth label{font-size:14px;font-weight:600;color:#c9cbcf}
+.auth .btn{background:#26282c;color:#f4f4f1;border-color:#44474d;width:100%}
+.auth .add{width:100%}
+.auth .link{background:none;border:0;color:#c9cbcf;text-decoration:underline;min-height:44px}
+.auth .err{color:#ffc44d}
+</style>
+<section class="auth" id="auth" hidden><div class="box">
+  <h1>MMR</h1><div class="stripe"></div>
+  <p style="margin:0;color:#c9cbcf">Fleet maintenance: PMs, parts, receipts and expenses. Your records are private to your account.</p>
+  <form id="aform" style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr)">
+    <div class="fld"><label for="aem">Email</label><input id="aem" type="email" autocomplete="email" required></div>
+    <div class="fld"><label for="apw">Password</label><input id="apw" type="password" autocomplete="current-password" required></div>
+    <p class="err" id="aerr" hidden></p>
+    <button class="add" type="submit">Sign in</button>
+    <button class="btn" type="button" id="asign">Create account</button>
+    <button class="link" type="button" id="aforgot">Forgot password?</button>
+  </form>
+  <p id="asetup" hidden>This copy of MMR isn't connected to Firebase yet. Paste your Firebase settings into the FIREBASE_CONFIG section of index.html.</p>
+</div></section>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <header><h2 id="ovT"></h2><button class="btn" id="ovX">Close</button></header>
+  <div id="ovB"></div>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== PASTE YOUR FIREBASE SETTINGS HERE (from Firebase > Project settings > Your apps) ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBfnrlBdXGG3ns0QmhvtHQgXKiDQsGyjwI",
+  authDomain: "mmr-d1cb0.firebaseapp.com",
+  projectId: "mmr-d1cb0",
+  storageBucket: "mmr-d1cb0.firebasestorage.app",
+  messagingSenderId: "316800716616",
+  appId: "1:316800716616:web:a239ec46fccce2192cad7d"
+};
+/* ============================================================================================ */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>new Date(s+'T00:00:00');
+const fD=s=>s?parseD(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const fN=n=>Number(n).toLocaleString('en-US');
+const fM=n=>Number(n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const has=v=>v!==null&&v!==undefined&&v!=='';
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+Number(n));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+
+const C={trucks:[],pms:[],parts:[],expenses:[]};
+let tab='pm',truck='',q={parts:'',expenses:''},loaded=0;
+try{truck=localStorage.getItem('mmr-truck')||''}catch(e){}
+
+const SERVICES=['Oil change','PM A service','PM B service','PM C service','DOT annual inspection','Grease chassis','Air filter','Fuel filters','Coolant service','Transmission service','Differential service','Brake inspection','Tire rotation','DPF cleaning','Reefer service'];
+const CATS=['Parts','Labor','Tires','Oil & fluids','PM service','Repairs','Fuel','Tolls & permits','Insurance','Other'];
+const TYPES=['Semi truck','Day cab','Box truck','Dump truck','Tow truck','Pickup truck','Car','SUV','Van','Trailer','Reefer trailer','Flatbed trailer','Motorcycle','Other'];
+const MODELS={
+ 'Freightliner':['Cascadia','Columbia','Coronado','M2 106','M2 112','114SD','122SD','Century'],
+ 'Peterbilt':['579','389','567','520','548','537','536','386','587'],
+ 'Kenworth':['T680','W900','W990','T880','T800','T270','T370','T440'],
+ 'Volvo':['VNL 860','VNL 760','VNL 300','VNR','VHD','XC90','XC60','S60'],
+ 'Mack':['Anthem','Pinnacle','Granite','MD','LR'],
+ 'International':['LT','LoneStar','ProStar','HX','HV','MV','RH','CV'],
+ 'Western Star':['49X','57X','47X','4900','5700'],
+ 'Hino':['L6','L7','XL7','XL8','268','338'],
+ 'Isuzu':['NPR','NPR-HD','NQR','NRR','FTR'],
+ 'Ford':['F-150','F-250','F-350','F-450','F-550','F-650','F-750','E-350','Transit','Ranger','Maverick','Explorer','Expedition','Escape','Edge','Bronco','Mustang','Fusion'],
+ 'Chevrolet':['Silverado 1500','Silverado 2500HD','Silverado 3500HD','Silverado 4500HD','Express','Colorado','Tahoe','Suburban','Equinox','Traverse','Malibu','Impala','Camaro','Trax'],
+ 'GMC':['Sierra 1500','Sierra 2500HD','Sierra 3500HD','Savana','Canyon','Yukon','Acadia','Terrain'],
+ 'Ram':['1500','2500','3500','4500','5500','ProMaster','ProMaster City'],
+ 'Dodge':['Charger','Challenger','Durango','Grand Caravan','Journey'],
+ 'Jeep':['Wrangler','Grand Cherokee','Cherokee','Compass','Gladiator','Renegade'],
+ 'Toyota':['Camry','Corolla','RAV4','Highlander','4Runner','Tacoma','Tundra','Sienna','Prius','Sequoia'],
+ 'Honda':['Accord','Civic','CR-V','HR-V','Pilot','Odyssey','Ridgeline','Passport'],
+ 'Nissan':['Altima','Sentra','Maxima','Rogue','Murano','Pathfinder','Frontier','Titan','NV200','NV3500'],
+ 'Hyundai':['Elantra','Sonata','Tucson','Santa Fe','Palisade','Kona'],
+ 'Kia':['Forte','K5','Optima','Sportage','Sorento','Telluride','Soul','Carnival'],
+ 'Mercedes-Benz':['Sprinter','C-Class','E-Class','GLC','GLE','Metris'],
+ 'BMW':['3 Series','5 Series','X3','X5','X7'],
+ 'Subaru':['Outback','Forester','Crosstrek','Ascent','Impreza','Legacy'],
+ 'Tesla':['Model 3','Model Y','Model S','Model X','Cybertruck'],
+ 'Lexus':['RX','ES','NX','GX','IS'],
+ 'Volkswagen':['Jetta','Passat','Tiguan','Atlas','Golf'],
+ 'Mazda':['Mazda3','Mazda6','CX-5','CX-30','CX-9','CX-50'],
+ 'Great Dane':['Everest reefer','Champion dry van','Freedom flatbed'],
+ 'Utility':['3000R reefer','4000D-X dry van','4000AE flatbed'],
+ 'Wabash':['DuraPlate dry van','ArcticLite reefer'],
+ 'Hyundai Translead':['HT Composite dry van','ThermoTech reefer']
+};
+const MAKES=Object.keys(MODELS).concat(['Acura','Audi','Buick','Cadillac','Chrysler','Infiniti','Lincoln','Mitsubishi','Harley-Davidson','Stoughton','Fontaine','Vanguard','Other']).sort();
+const vLabel=t=>{const n=[t.year,t.make,t.model].filter(Boolean).join(' ')||t.desc||'';return (t.unit?'#'+t.unit:'')+(n?(t.unit?' · ':'')+n:'')||'Vehicle'};
+const TRK=()=>[['','No vehicle / shop']].concat(C.trucks.map(t=>[t.id,vLabel(t)]));
+const F={
+ truck:[['type','Vehicle type','select',{opts:()=>TYPES.map(c=>[c,c])}],['unit','Unit # or nickname','text',{req:1}],['make','Make','text',{list:'mk'}],['model','Model','text',{list:'md'}],['year','Year','number'],['miles','Current odometer (mi)','number'],['vin','VIN','text'],['plate','Plate','text']],
+ pm:[['service','Service','text',{req:1,list:'svc',w:1}],['truck','Vehicle','select',{opts:TRK,w:1}],['lastDate','Date last done','date'],['lastMiles','Miles when done','number'],['dueDate','Next due date','date'],['dueMiles','Next due at (mi)','number'],['intMiles','Repeat every (mi)','number'],['intDays','Repeat every (days)','number'],['notes','Notes','area',{w:1}]],
+ part:[['partNo','Part number','text',{req:1}],['qty','Quantity','number'],['desc','Description','text',{w:1}],['truck','Vehicle','select',{opts:TRK}],['vendor','Vendor','text'],['cost','Cost each ($)','number'],['date','Date bought / installed','date'],['notes','Notes','area',{w:1}]],
+ expense:[['date','Date','date',{req:1}],['amount','Amount ($)','number',{req:1}],['category','Category','select',{opts:()=>CATS.map(c=>[c,c])}],['truck','Vehicle','select',{opts:TRK}],['vendor','Vendor / shop','text',{w:1}],['notes','Notes','area',{w:1}],['receipt','Receipt (photo or PDF)','file',{w:1}]],
+ done:[['doneDate','Date done','date',{req:1}],['doneMiles','Odometer (mi)','number'],['cost','Cost ($)','number'],['vendor','Shop / vendor','text']]
+};
+const COL={truck:'trucks',pm:'pms',part:'parts',expense:'expenses'};
+const truckOf=id=>C.trucks.find(t=>t.id===id);
+const tName=id=>{const t=truckOf(id);return t?vLabel(t):''};
+const byTruck=a=>truck?a.filter(x=>x.truck===truck):a;
+const msg=t=>{const m=$('#msg');m.textContent=t||'';m.hidden=!t};
+
+const rid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+let fs=null,auth=null,uid=null,unsubs=[];
+const ucol=c=>fs.collection('users').doc(uid).collection(c);
+const strip=o=>{const c={...o};delete c.id;return c};
+async function put(col,id,obj){
+  const nid=id||rid(),rec={...obj,id:nid};
+  await ucol(col).doc(nid).set(strip(rec));
+  C[col]=C[col].filter(x=>x.id!==nid).concat([rec]);render();
+}
+async function putReceipt(id,o){await ucol('receipts').doc(id).set(strip(o))}
+async function delReceipt(id){await ucol('receipts').doc(id).delete()}
+async function getReceipt(id){const d=await ucol('receipts').doc(id).get();return d.exists?d.data():null}
+async function showReceipt(id){
+  const box=$('#rcpt');let r=null;try{r=await getReceipt(id)}catch(e){}
+  if(!box||!document.contains(box))return;
+  if(!r||typeof r.data!=='string'||!/^data:(image\/(jpeg|png|webp|gif)|application\/pdf);/.test(r.data)){box.innerHTML='<span class="sub">Receipt could not be loaded.</span>';return}
+  if(r.data.startsWith('data:image/')){const i=document.createElement('img');i.className='rimg';i.alt='Receipt';i.src=r.data;box.replaceChildren(i)}
+  else{try{const b=await (await fetch(r.data)).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.target='_blank';a.rel='noopener';a.textContent='Open receipt PDF'+(r.name?' ('+r.name+')':'');box.replaceChildren(a)}catch(e){box.innerHTML='<span class="sub">PDF receipt saved.</span>'}}
+}
+const LIM=235000;
+function readURL(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
+async function shrink(f){
+  if(!String(f.type).startsWith('image/')){const u=await readURL(f);if(u.length>LIM)throw{big:'That PDF is too large. Take a photo of the receipt instead.'};return u}
+  let img;try{img=await createImageBitmap(f)}catch(e){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no({big:'That photo type can’t be read. Try a JPG or PNG.'});i.src=URL.createObjectURL(f)})}
+  let max=1600;
+  for(let k=0;k<6;k++){
+    const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+    for(const qu of [.72,.6,.48]){const u=cv.toDataURL('image/jpeg',qu);if(u.length<LIM)return u}
+    max=Math.round(max*.75);
+  }
+  throw{big:'That photo is too large to save.'};
+}
+async function del(col,id){await ucol(col).doc(id).delete();C[col]=C[col].filter(x=>x.id!==id);render()}
+
+function status(p){
+  const t=truckOf(p.truck);let dl=null,ml=null;
+  if(p.dueDate)dl=Math.round((parseD(p.dueDate)-parseD(today()))/864e5);
+  if(has(p.dueMiles)&&t&&has(t.miles))ml=p.dueMiles-t.miles;
+  const over=(dl!==null&&dl<0)||(ml!==null&&ml<0);
+  const soon=!over&&((dl!==null&&dl<=14)||(ml!==null&&ml<=1500));
+  return{dl,ml,s:over?'over':soon?'soon':'ok'};
+}
+const rank={over:0,soon:1,ok:2};
+
+function renderPM(){
+  const open=byTruck(C.pms.filter(p=>!p.done)).map(p=>({p,st:status(p)}));
+  open.sort((a,b)=>rank[a.st.s]-rank[b.st.s]||(a.st.dl??1e9)-(b.st.dl??1e9));
+  const n=s=>open.filter(x=>x.st.s===s).length;
+  const hist=byTruck(C.pms.filter(p=>p.done)).sort((a,b)=>(b.doneDate||'').localeCompare(a.doneDate||''));
+  let h=`<div class="head"><h2>Next PM</h2><button class="add" data-act="add" data-k="pm">+ Add PM</button></div>
+  <div class="stats"><div class="stat over"><b>${n('over')}</b><small>Overdue</small></div><div class="stat soon"><b>${n('soon')}</b><small>Due soon</small></div><div class="stat"><b>${n('ok')}</b><small>Scheduled</small></div></div>`;
+  if(!C.trucks.length&&!open.length)h+=`<div class="empty"><p>Start by adding your trucks and cars, then schedule each one's next PM by date, miles, or both.</p><button class="add" data-act="add" data-k="truck">+ Add a vehicle</button></div>`;
+  else if(!open.length)h+=`<div class="empty"><p>No PMs scheduled${truck?' for this vehicle':''}.</p><button class="add" data-act="add" data-k="pm">+ Schedule next PM</button></div>`;
+  else h+='<div class="grid two">'+open.map(({p,st})=>{
+    const t=truckOf(p.truck);
+    const lab=st.s==='over'?'Overdue':st.s==='soon'?'Due soon':'On schedule';
+    const dTxt=st.dl===null?'':st.dl<0?Math.abs(st.dl)+' days late':st.dl===0?'today':'in '+st.dl+' days';
+    const mTxt=st.ml===null?(has(p.dueMiles)&&!(t&&has(t.miles))?'add truck odometer':''):st.ml<0?fN(-st.ml)+' mi past':fN(st.ml)+' mi left';
+    return `<article class="card ${st.s}"><div class="row"><h3>${esc(p.service)}</h3><span class="chip ${st.s}">${lab}</span></div>
+    <div class="sub">${esc(tName(p.truck)||'No vehicle')}${t&&has(t.miles)?' · odometer '+fN(t.miles)+' mi':''}</div>
+    ${p.lastDate||has(p.lastMiles)?`<div class="sub"><b>Last done:</b> ${[p.lastDate?fD(p.lastDate):'',has(p.lastMiles)?fN(p.lastMiles)+' mi':''].filter(Boolean).join(' at ')}</div>`:''}
+    <div class="due">${p.dueDate?`<div><span class="big">${fD(p.dueDate)}</span><small>${dTxt}</small></div>`:''}${has(p.dueMiles)?`<div><span class="big">${fN(p.dueMiles)} mi</span><small>${mTxt}</small></div>`:''}</div>
+    ${p.notes?`<div class="sub">${esc(p.notes)}</div>`:''}
+    <div class="acts"><button class="btn pri" data-act="done" data-id="${esc(p.id)}">Mark done</button><button class="btn" data-act="edit" data-k="pm" data-id="${esc(p.id)}">Edit</button></div></article>`}).join('')+'</div>';
+  if(hist.length)h+=`<details class="hist"><summary>Completed PMs (${hist.length})</summary><div class="list">${hist.map(p=>`<button class="li" data-act="edit" data-k="pm" data-id="${esc(p.id)}"><span class="pn">${esc(p.service)}</span><span class="amt">${fD(p.doneDate)}</span><span class="sub">${esc(tName(p.truck)||'No vehicle')}${has(p.doneMiles)?' · done at '+fN(p.doneMiles)+' mi':''}</span></button>`).join('')}</div></details>`;
+  $('#pm').innerHTML=h;
+}
+
+function renderParts(){
+  const s=q.parts.toLowerCase();
+  const a=byTruck(C.parts).filter(p=>!s||[p.partNo,p.desc,p.vendor,p.notes,tName(p.truck)].join(' ').toLowerCase().includes(s)).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+  let h=`<div class="head"><h2>Parts</h2><button class="add" data-act="add" data-k="part">+ Add part</button></div>
+  <input class="search" id="qs" type="search" placeholder="Search part #, description, vendor" aria-label="Search parts" value="${esc(q.parts)}">`;
+  if(!C.parts.length)h+=`<div class="empty"><p>Log part numbers here so you can reorder the exact filter, belt or sensor next time.</p><button class="add" data-act="add" data-k="part">+ Add a part number</button></div>`;
+  else if(!a.length)h+=`<div class="empty"><p>No parts match.</p></div>`;
+  else h+='<div class="list">'+a.map(p=>`<button class="li" data-act="edit" data-k="part" data-id="${esc(p.id)}"><span class="pn">${esc(p.partNo)}</span><span class="amt">${has(p.cost)?fM(p.cost):''}</span><span class="sub">${esc([p.desc,has(p.qty)?'Qty '+p.qty:'',p.vendor,tName(p.truck),fD(p.date)].filter(Boolean).join(' · '))}</span></button>`).join('')+'</div>';
+  $('#parts').innerHTML=h;
+}
+
+function renderExp(){
+  const s=q.expenses.toLowerCase(),now=today(),ym=now.slice(0,7),y=now.slice(0,4);
+  const all=byTruck(C.expenses);
+  const sum=a=>a.reduce((t,e)=>t+(Number(e.amount)||0),0);
+  const yr=all.filter(e=>(e.date||'').startsWith(y));
+  const cats=CATS.map(c=>[c,sum(yr.filter(e=>(e.category||'Other')===c))]).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]);
+  const mx=cats.length?cats[0][1]:1;
+  const a=all.filter(e=>!s||[e.vendor,e.category,e.notes,tName(e.truck),e.amount].join(' ').toLowerCase().includes(s)).sort((x,z)=>(z.date||'').localeCompare(x.date||''));
+  let h=`<div class="head"><h2>Expenses</h2><button class="add" data-act="add" data-k="expense">+ Add expense</button></div>
+  <div class="stats"><div class="stat"><b>${fM(sum(all.filter(e=>(e.date||'').startsWith(ym))))}</b><small>This month</small></div><div class="stat"><b>${fM(sum(yr))}</b><small>${y} so far</small></div><div class="stat"><b>${all.filter(e=>e.receiptId||e.receiptDoc).length}</b><small>Receipts saved</small></div></div>`;
+  if(cats.length)h+=`<div class="bars" aria-label="${y} spending by category">${cats.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><span>${fM(v)}</span></div>`).join('')}</div>`;
+  h+=`<input class="search" id="qe" type="search" placeholder="Search vendor, category, notes" aria-label="Search expenses" value="${esc(q.expenses)}">`;
+  if(!C.expenses.length)h+=`<div class="empty"><p>Add repair bills, parts runs and tire purchases, and attach a photo of each receipt.</p><button class="add" data-act="add" data-k="expense">+ Add an expense</button></div>`;
+  else if(!a.length)h+=`<div class="empty"><p>No expenses match.</p></div>`;
+  else h+='<div class="list">'+a.map(e=>`<button class="li" data-act="edit" data-k="expense" data-id="${esc(e.id)}"><span class="pn">${esc(e.vendor||e.category||'Expense')}${e.receiptId||e.receiptDoc?'<span class="rc">Receipt</span>':''}</span><span class="amt">${fM(e.amount)}</span><span class="sub">${esc([fD(e.date),e.category,tName(e.truck),e.notes].filter(Boolean).join(' · '))}</span></button>`).join('')+'</div>';
+  $('#expenses').innerHTML=h;
+}
+
+function renderTF(){
+  const sel=$('#tf');if(truck&&!truckOf(truck)&&loaded>=4)truck='';
+  sel.innerHTML='<option value="">All vehicles</option>'+C.trucks.slice().sort((a,b)=>String(a.unit).localeCompare(String(b.unit),undefined,{numeric:true})).map(t=>`<option value="${esc(t.id)}">${esc(vLabel(t))}</option>`).join('');
+  sel.value=truck;
+}
+function render(){
+  renderTF();
+  const f=document.activeElement&&document.activeElement.id,pos=f&&document.activeElement.selectionStart;
+  renderPM();renderParts();renderExp();
+  if(f==='qs'||f==='qe'){const el=$('#'+f);el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}
+  if(!$('#ov').hidden&&ovKind==='trucks')openTrucks();
+  nudge();
+}
+
+/* sheet / forms */
+let ovKind='';
+function openOv(title,html,kind){ovKind=kind;$('#ovT').textContent=title;$('#ovB').innerHTML=html;$('#ov').hidden=false;const i=$('#ovB input,#ovB select');if(i&&window.innerWidth>700)i.focus()}
+function closeOv(){$('#ov').hidden=true;ovKind=''}
+function fieldHTML([k,l,t,o={}],v){
+  const id='f_'+k,req=o.req?' required':'',w=o.w?' w':'';
+  let c;
+  if(t==='select')c=`<select id="${id}" name="${k}">${o.opts().map(([val,lab])=>`<option value="${esc(val)}"${String(v??'')===String(val)?' selected':''}>${esc(lab)}</option>`).join('')}</select>`;
+  else if(t==='area')c=`<textarea id="${id}" name="${k}">${esc(v)}</textarea>`;
+  else if(t==='file'){c=`<input id="${id}" name="${k}" type="file" accept="image/*,application/pdf">${v?'<span class="sub">A receipt is attached. Choose a file to replace it.</span>':''}`}
+  else c=`<input id="${id}" name="${k}" type="${t}"${t==='number'?' inputmode="decimal" step="any" min="0"':''}${o.list?` list="${o.list}"`:''} value="${esc(v)}"${req}>`;
+  return `<div class="fld${w}"><label for="${id}">${esc(l)}${o.req?' *':''}</label>${c}</div>`;
+}
+function openForm(kind,id){
+  const col=COL[kind],rec=id?C[col].find(x=>x.id===id):null;
+  const vals=rec||{date:today(),truck:truck,category:'Parts',qty:1};
+  if(kind==='expense'&&rec)vals.receipt=rec.receiptId||'';
+  let h=`<form id="frm" novalidate>${F[kind].map(f=>fieldHTML(f,vals[f[0]])).join('')}`;
+  if(kind==='expense'&&rec&&rec.receiptDoc)h+=`<div class="fld w" id="rcpt"><span class="sub">Loading receipt…</span></div>`;
+  else if(kind==='expense'&&rec&&rec.receiptId)h+=`<div class="fld w">${String(rec.receiptType||'').startsWith('image/')?`<img class="rimg" alt="Receipt" src="/_blob/${encodeURIComponent(rec.receiptId)}">`:''}<a href="/_blob/${encodeURIComponent(rec.receiptId)}" target="_blank" rel="noopener">Open receipt</a></div>`;
+  if(kind==='pm'&&rec&&rec.done)h+=`<p class="sub" style="grid-column:1/-1">Completed ${fD(rec.doneDate)}${has(rec.doneMiles)?' at '+fN(rec.doneMiles)+' mi':''}.</p>`;
+  h+=`<p class="err" id="ferr" hidden></p><div class="fact"><button class="add" type="submit">Save</button>${rec?'<button class="btn del" type="button" id="fdel">Delete</button>':''}</div></form>`;
+  if(kind==='truck')h+=`<datalist id="mk">${MAKES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="md"></datalist>`;
+  if(kind==='pm')h+=`<datalist id="svc">${SERVICES.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
+  const names={truck:'vehicle',pm:'PM',part:'part',expense:'expense'};
+  openOv((rec?'Edit ':'New ')+names[kind],h,kind);
+  $('#frm').addEventListener('submit',e=>{e.preventDefault();save(kind,rec)});
+  if(kind==='expense'&&rec&&rec.receiptDoc)showReceipt(rec.receiptDoc);
+  if(kind==='truck'){const mk=$('#f_make'),fill=()=>{const k=Object.keys(MODELS).find(m=>m.toLowerCase()===mk.value.trim().toLowerCase());$('#md').innerHTML=(k?MODELS[k]:[]).map(s=>`<option value="${esc(s)}">`).join('')};mk.addEventListener('input',fill);fill()}
+  const d=$('#fdel');if(d)d.addEventListener('click',async()=>{if(d.dataset.sure){d.disabled=true;try{await del(col,rec.id);if(rec.receiptDoc)await delReceipt(rec.receiptDoc).catch(()=>{});kind==='truck'?openTrucks():closeOv()}catch(x){ferr('Could not delete. Try again.');d.disabled=false}}else{d.dataset.sure=1;d.textContent='Tap again to delete'}});
+}
+function ferr(t){const e=$('#ferr');e.textContent=t;e.hidden=!t}
+function collect(kind){
+  const o={};
+  for(const[k,l,t,op={}]of F[kind]){
+    const el=$('#f_'+k);if(!el||t==='file')continue;
+    let v=el.value.trim();
+    if(op.req&&!v)return ferr(l+' is required.');
+    if(t==='number')v=v===''?null:Number(v);
+    if(t==='number'&&v!==null&&isNaN(v))return ferr(l+' must be a number.');
+    o[k]=v;
+  }
+  return o;
+}
+async function save(kind,rec){
+  const o=collect(kind);if(!o)return;
+  const btn=$('#frm button[type=submit]');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    let base=rec?{...rec}:{};delete base.id;
+    if(kind==='expense'){
+      const fi=$('#f_receipt');const file=fi&&fi.files[0];
+      if(file){btn.textContent='Saving receipt…';const data=await shrink(file);const rcid=(rec&&rec.receiptDoc)||rid();await putReceipt(rcid,{data,type:data.slice(5,data.indexOf(';')),name:file.name,updated:Date.now()});Object.assign(o,{receiptDoc:rcid,receiptId:null,receiptType:null,receiptName:file.name})}
+    }
+    if(kind==='pm'){if(!rec)o.done=false;if(!o.dueDate&&o.lastDate&&has(o.intDays))o.dueDate=addDays(o.lastDate,o.intDays);if(!has(o.dueMiles)&&has(o.lastMiles)&&has(o.intMiles))o.dueMiles=o.lastMiles+o.intMiles;}
+    await put(COL[kind],rec&&rec.id,{...base,...o,updated:Date.now()});
+    kind==='truck'?openTrucks():closeOv();
+  }catch(x){ferr(x&&x.big?x.big:x&&x.code==='quota_exceeded'?'Storage is full. Delete old records or receipts, then try again.':'Could not save. Check your connection and try again.');btn.disabled=false;btn.textContent='Save'}
+}
+function openDone(id){
+  const p=C.pms.find(x=>x.id===id);if(!p)return;const t=truckOf(p.truck);
+  const nxt=has(p.intMiles)||has(p.intDays)?`<p class="sub" style="grid-column:1/-1">The next ${esc(p.service)} will be scheduled automatically${has(p.intDays)?' '+p.intDays+' days':''}${has(p.intDays)&&has(p.intMiles)?' /':''}${has(p.intMiles)?' '+fN(p.intMiles)+' mi':''} from now.</p>`:'';
+  const h=`<form id="frm" novalidate><p style="grid-column:1/-1;margin:0"><b>${esc(p.service)}</b> · ${esc(tName(p.truck)||'No vehicle')}</p>${F.done.map(f=>fieldHTML(f,{doneDate:today(),doneMiles:t&&has(t.miles)?t.miles:''}[f[0]])).join('')}${nxt}<p class="sub" style="grid-column:1/-1;margin:0">Enter a cost to log it under Expenses too.</p><p class="err" id="ferr" hidden></p><div class="fact"><button class="add" type="submit">Complete PM</button></div></form>`;
+  openOv('Mark PM done',h,'done');
+  $('#frm').addEventListener('submit',async e=>{
+    e.preventDefault();const o=collect('done');if(!o)return;
+    const btn=$('#frm button');btn.disabled=true;btn.textContent='Saving…';
+    try{
+      const base={...p};delete base.id;
+      await put('pms',p.id,{...base,done:true,doneDate:o.doneDate,doneMiles:o.doneMiles,cost:o.cost,vendor:o.vendor,updated:Date.now()});
+      if(has(p.intMiles)||has(p.intDays))await put('pms',null,{service:p.service,truck:p.truck,notes:p.notes||'',lastDate:o.doneDate,lastMiles:o.doneMiles,intMiles:p.intMiles??null,intDays:p.intDays??null,dueDate:has(p.intDays)?addDays(o.doneDate,p.intDays):'',dueMiles:has(p.intMiles)&&has(o.doneMiles)?o.doneMiles+Number(p.intMiles):null,done:false,updated:Date.now()});
+      if(t&&has(o.doneMiles)&&(!has(t.miles)||o.doneMiles>t.miles)){const tb={...t};delete tb.id;await put('trucks',t.id,{...tb,miles:o.doneMiles})}
+      if(has(o.cost)&&o.cost>0)await put('expenses',null,{date:o.doneDate,amount:o.cost,category:'PM service',truck:p.truck||'',vendor:o.vendor||'',notes:p.service,updated:Date.now()});
+      closeOv();
+    }catch(x){ferr('Could not save. Try again.');btn.disabled=false;btn.textContent='Complete PM'}
+  });
+}
+function openTrucks(){
+  const a=C.trucks.slice().sort((x,y)=>String(x.unit).localeCompare(String(y.unit),undefined,{numeric:true}));
+  const h=`<div class="list tlist">${a.map(t=>`<div class="li"><span class="pn">${esc(vLabel(t))}</span><span class="amt">${has(t.miles)?fN(t.miles)+' mi':''}</span><span class="sub">${esc([t.type,t.desc,t.plate].filter(Boolean).join(' · '))}</span><span style="grid-column:1/-1"><button class="btn" data-act="edit" data-k="truck" data-id="${esc(t.id)}">Edit / update miles</button></span></div>`).join('')||'<p class="sub">No vehicles yet.</p>'}</div><div class="fact"><button class="add" data-act="add" data-k="truck">+ Add vehicle</button></div>`;
+  openOv('Vehicles',h,'trucks');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
+  if(b.dataset.tab)return show(b.dataset.tab,true);
+  const a=b.dataset.act;
+  if(a==='add')openForm(b.dataset.k);
+  else if(a==='edit')openForm(b.dataset.k,b.dataset.id);
+  else if(a==='done')openDone(b.dataset.id);
+  else if(a==='trucks')openTrucks();
+  else if(a==='backup')openBackup();
+  else if(a==='dl')doBackup();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='qs'){q.parts=e.target.value;renderParts();const el=$('#qs');el.focus();el.setSelectionRange(el.value.length,el.value.length)}
+  if(e.target.id==='qe'){q.expenses=e.target.value;renderExp();const el=$('#qe');el.focus();el.setSelectionRange(el.value.length,el.value.length)}
+});
+$('#tf').addEventListener('change',e=>{truck=e.target.value;try{localStorage.setItem('mmr-truck',truck)}catch(x){}render()});
+$('#ovX').addEventListener('click',closeOv);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
+function show(t,push){
+  if(!['pm','parts','expenses'].includes(t))t='pm';tab=t;
+  for(const s of ['pm','parts','expenses'])$('#'+s).hidden=s!==t;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  if(push&&location.hash!=='#'+t)location.hash=t;
+}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+render();
+
+let lastBackup=0;
+function nudge(){}
+function openBackup(){
+  const h=`<p>Your records are saved to your MMR account, so they're there on any phone you sign in on. You can also download a backup file to keep your own copy.</p>
+  <p class="sub">${lastBackup?'Last backup: '+esc(new Date(lastBackup).toLocaleString('en-US')):'No backup yet.'}</p>
+  <div class="fact"><button class="add" data-act="dl">Download backup</button></div>
+  <h3 style="font-size:22px;margin:22px 0 6px">Restore from a backup</h3>
+  <p class="sub">This replaces everything in your MMR account with the backup file.</p>
+  <div class="fld w"><label for="rf">Backup file (.json)</label><input id="rf" type="file" accept=".json,application/json"></div>
+  <p class="err" id="ferr" hidden></p>
+  <div class="fact"><button class="btn" id="rbtn">Restore</button></div>
+  <h3 style="font-size:22px;margin:22px 0 6px">Account</h3>
+  <p class="sub">Signed in as ${esc(auth.currentUser&&auth.currentUser.email)}</p>
+  <div class="fact"><button class="btn" id="sobtn">Sign out</button></div>`;
+  openOv('Backup & account',h,'backup');
+  $('#sobtn').addEventListener('click',()=>{closeOv();auth.signOut()});
+  const b=$('#rbtn');b.addEventListener('click',async()=>{
+    const f=$('#rf').files[0];if(!f)return ferr('Choose a backup file first.');
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to replace everything';return}
+    b.disabled=true;b.textContent='Restoring…';
+    try{await restore(await f.text());closeOv()}catch(e){ferr(e&&e.msg||'Restore failed. Check your connection and try again.');b.disabled=false;b.textContent='Restore';delete b.dataset.sure}
+  });
+}
+async function doBackup(){
+  const out={app:'MMR',version:1,exported:new Date().toISOString()};
+  for(const c of Object.keys(C))out[c]=C[c];
+  out.receipts=(await ucol('receipts').get()).docs.map(d=>({...d.data(),id:d.id}));
+  const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='MMR-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  lastBackup=Date.now();await ucol('meta').doc('backup').set({at:lastBackup});
+  if(ovKind==='backup')openBackup();
+}
+async function restore(text){
+  let d;try{d=JSON.parse(text)}catch(e){throw{msg:'That file is not an MMR backup.'}}
+  if(!d||d.app!=='MMR')throw{msg:'That file is not an MMR backup.'};
+  const clean=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.id==='string'&&/^[\w-]{1,100}$/.test(x.id)):[];
+  for(const c of [...Object.keys(C),'receipts']){
+    const old=await ucol(c).get();for(const x of old.docs)await x.ref.delete();
+    for(const r of clean(d[c]))await ucol(c).doc(r.id).set(strip(r));
+  }
+}
+function showAuth(on){$('#auth').hidden=!on;document.querySelector('.top').hidden=on;document.querySelector('.tabs').hidden=on;document.querySelector('main').hidden=on}
+function authErr(e){const m={'auth/invalid-email':'That email address is not valid.','auth/missing-password':'Enter your password.','auth/weak-password':'Use a password with at least 8 characters.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Create one first.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your signal and try again.'};const el=$('#aerr');el.textContent=m[e&&e.code]||'Something went wrong. Try again.';el.hidden=false}
+(async()=>{
+  const cfgOK=typeof firebase!=='undefined'&&FIREBASE_CONFIG.apiKey&&!FIREBASE_CONFIG.apiKey.startsWith('PASTE');
+  if(!cfgOK){showAuth(true);$('#aform').hidden=true;$('#asetup').hidden=false;return}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+  auth=firebase.auth();
+  const em=$('#aem'),pw=$('#apw');
+  const go=async fn=>{$('#aerr').hidden=true;document.querySelectorAll('#aform button').forEach(b=>b.disabled=true);try{await fn()}catch(e){authErr(e)}document.querySelectorAll('#aform button').forEach(b=>b.disabled=false)};
+  $('#aform').addEventListener('submit',e=>{e.preventDefault();go(()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value))});
+  $('#asign').addEventListener('click',()=>go(async()=>{if(pw.value.length<8)throw{code:'auth/weak-password'};await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value)}));
+  $('#aforgot').addEventListener('click',()=>go(async()=>{if(!em.value.trim())throw{code:'auth/invalid-email'};await auth.sendPasswordResetEmail(em.value.trim());const el=$('#aerr');el.textContent='Check your email for a link to reset your password.';el.hidden=false}));
+  auth.onAuthStateChanged(async u=>{
+    unsubs.forEach(f=>f());unsubs=[];for(const c of Object.keys(C))C[c]=[];
+    if(!u){uid=null;showAuth(true);render();return}
+    uid=u.uid;showAuth(false);pw.value='';
+    const timer=setTimeout(()=>msg("Can't reach your records yet. They'll appear once you have signal."),10000);
+    for(const col of Object.keys(C))unsubs.push(ucol(col).onSnapshot(s=>{C[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){clearTimeout(timer);msg('')}render()},()=>{clearTimeout(timer);msg("Couldn't load your records. Close and reopen MMR.")}));
+    try{const m=await ucol('meta').doc('backup').get();lastBackup=m.exists?m.data().at:0}catch(e){}
+    loaded=4;render();
+  });
+})();
+}
+</script>
+</body>
+</html>
