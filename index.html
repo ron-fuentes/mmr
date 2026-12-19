@@ -28,6 +28,13 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
 [hidden]{display:none!important}
+#bgl{position:fixed;inset:0;z-index:-1;display:none;background-color:var(--bg)}
+#bgl::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--dim,.65)}
+body.bgon{background:transparent}body.bgon #bgl{display:block}
+.bgt{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.bgt button{aspect-ratio:3/4;border-radius:12px;border:3px solid var(--line);padding:0;position:relative;overflow:hidden;background:var(--panel)}
+.bgt button[aria-pressed=true]{border-color:var(--yel)}
+.bgt span{position:absolute;left:0;right:0;bottom:0;background:rgb(0 0 0/.6);color:#fff;font-size:13px;font-weight:600;padding:3px 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -54,6 +61,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--yel);outline-offset
   <select id="tf" aria-label="Show vehicle"><option value="">All vehicles</option></select>
   <button class="tb" data-act="trucks">Vehicles</button>
   <button class="tb" data-act="backup">Account</button>
+  <button class="tb" data-act="settings">Settings</button>
 </div></header>
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-tab="pm" aria-selected="true">Next PM</button>
@@ -195,6 +203,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 12px}
   <p id="asetup" hidden>This copy of MMR isn't connected to Firebase yet. Paste your Firebase settings into the FIREBASE_CONFIG section of index.html.</p>
 </div></section>
 <div id="print"></div>
+<div id="bgl" aria-hidden="true"></div>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT">
   <header><h2 id="ovT"></h2><button class="btn" id="ovX">Close</button></header>
   <div id="ovB"></div>
@@ -233,6 +242,8 @@ let tab='pm',truck='',q={parts:'',expenses:''},loaded=0;
 try{truck=localStorage.getItem('mmr-truck')||''}catch(e){}
 
 const SERVICES=['Oil change','PM A service','PM B service','PM C service','DOT annual inspection','Grease chassis','Air filter','Fuel filters','Coolant service','Transmission service','Differential service','Brake inspection','Tire rotation','DPF cleaning','Reefer service'];
+const PAYS=['Cash','Debit card','Credit card','Check','Zelle','Fuel card','Company account','Bank transfer (ACH)','Other'];
+const PAYOPTS=()=>[['','Not set']].concat(PAYS.map(c=>[c,c]));
 const CATS=['Parts','Labor','Tires','Oil & fluids','PM service','Repairs','Fuel','Tolls & permits','Insurance','Other'];
 const TYPES=['Semi truck','Day cab','Box truck','Dump truck','Tow truck','Pickup truck','Car','SUV','Van','Trailer','Reefer trailer','Flatbed trailer','Motorcycle','Other'];
 const MODELS={
@@ -296,8 +307,8 @@ const F={
  truck:[['type','Vehicle type','select',{opts:()=>TYPES.map(c=>[c,c])}],['unit','Unit # or nickname','text',{req:1}],['make','Make','text',{list:'mk'}],['model','Model','text',{list:'md'}],['year','Year','number'],['miles','Current odometer (mi)','number'],['vin','VIN','text'],['plate','Plate','text']],
  pm:[['service','Service','text',{req:1,list:'svc',w:1}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['lastDate','Date last done','date'],['lastMiles','Miles when done','number'],['dueDate','Next due date','date'],['dueMiles','Next due at (mi)','number'],['intMiles','Repeat every (mi)','number'],['intDays','Repeat every (days)','number'],['notes','Notes','area',{w:1}]],
  part:[['partNo','Part number','text',{req:1}],['qty','Quantity','number'],['desc','Description','text',{w:1}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['vendor','Vendor','text'],['cost','Cost each ($)','number'],['date','Date bought / installed','date'],['notes','Notes','area',{w:1}],['photo','Photo of part or label','file',{w:1}]],
- expense:[['date','Date','date',{req:1}],['amount','Amount ($)','number',{req:1}],['category','Category','select',{opts:()=>CATS.map(c=>[c,c])}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['vendor','Vendor / shop','text',{w:1}],['notes','Notes','area',{w:1}],['receipt','Receipt','file',{w:1}]],
- done:[['doneDate','Date done','date',{req:1}],['doneMiles','Odometer (mi)','number'],['cost','Cost ($)','number'],['vendor','Shop / vendor','text']]
+ expense:[['date','Date','date',{req:1}],['amount','Amount ($)','number',{req:1}],['category','Category','select',{opts:()=>CATS.map(c=>[c,c])}],['pay','Payment method','select',{opts:PAYOPTS}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['vendor','Vendor / shop','text',{w:1}],['notes','Notes','area',{w:1}],['receipt','Receipt','file',{w:1}]],
+ done:[['doneDate','Date done','date',{req:1}],['doneMiles','Odometer (mi)','number'],['cost','Cost ($)','number'],['pay','Paid with','select',{opts:PAYOPTS}],['vendor','Shop / vendor','text',{w:1}]]
 };
 const COL={truck:'trucks',pm:'pms',part:'parts',expense:'expenses'};
 const truckOf=id=>C.trucks.find(t=>t.id===id);
@@ -396,14 +407,14 @@ function renderExp(){
   const yr=all.filter(e=>(e.date||'').startsWith(y));
   const cats=CATS.map(c=>[c,sum(yr.filter(e=>(e.category||'Other')===c))]).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]);
   const mx=cats.length?cats[0][1]:1;
-  const a=all.filter(e=>!s||[e.vendor,e.category,e.notes,tName(e.truck),e.amount].join(' ').toLowerCase().includes(s)).sort((x,z)=>(z.date||'').localeCompare(x.date||''));
+  const a=all.filter(e=>!s||[e.vendor,e.category,e.pay,e.notes,tName(e.truck),e.amount].join(' ').toLowerCase().includes(s)).sort((x,z)=>(z.date||'').localeCompare(x.date||''));
   let h=`<div class="head"><h2>Expenses</h2><button class="btn" data-act="print" data-r="expenses">Print</button><button class="add" data-act="add" data-k="expense">+ Add expense</button></div>
   <div class="stats"><div class="stat"><b>${fM(sum(all.filter(e=>(e.date||'').startsWith(ym))))}</b><small>This month</small></div><div class="stat"><b>${fM(sum(yr))}</b><small>${y} so far</small></div><div class="stat"><b>${all.filter(e=>e.receiptId||e.receiptDoc).length}</b><small>Receipts saved</small></div></div>`;
   if(cats.length)h+=`<div class="bars" aria-label="${y} spending by category">${cats.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><span>${fM(v)}</span></div>`).join('')}</div>`;
   h+=`<input class="search" id="qe" type="search" placeholder="Search vendor, category, notes" aria-label="Search expenses" value="${esc(q.expenses)}">`;
   if(!C.expenses.length)h+=`<div class="empty"><p>Add repair bills, parts runs and tire purchases, and attach a photo of each receipt.</p><button class="add" data-act="add" data-k="expense">+ Add an expense</button></div>`;
   else if(!a.length)h+=`<div class="empty"><p>No expenses match.</p></div>`;
-  else h+='<div class="list">'+a.map(e=>`<button class="li" data-act="edit" data-k="expense" data-id="${esc(e.id)}"><span class="pn">${esc(e.vendor||e.category||'Expense')}${e.receiptId||e.receiptDoc?'<span class="rc">Receipt</span>':''}</span><span class="amt">${fM(e.amount)}</span><span class="sub">${esc([fD(e.date),e.category,tName(e.truck),e.notes].filter(Boolean).join(' · '))}</span></button>`).join('')+'</div>';
+  else h+='<div class="list">'+a.map(e=>`<button class="li" data-act="edit" data-k="expense" data-id="${esc(e.id)}"><span class="pn">${esc(e.vendor||e.category||'Expense')}${e.receiptId||e.receiptDoc?'<span class="rc">Receipt</span>':''}</span><span class="amt">${fM(e.amount)}</span><span class="sub">${esc([fD(e.date),e.category,e.pay,tName(e.truck),e.notes].filter(Boolean).join(' · '))}</span></button>`).join('')+'</div>';
   $('#expenses').innerHTML=h;
 }
 
@@ -559,7 +570,7 @@ function openDone(id){
       await put('pms',p.id,{...base,done:true,doneDate:o.doneDate,doneMiles:o.doneMiles,cost:o.cost,vendor:o.vendor,updated:Date.now()});
       if(has(p.intMiles)||has(p.intDays))await put('pms',null,{service:p.service,truck:p.truck,notes:p.notes||'',lastDate:o.doneDate,lastMiles:o.doneMiles,intMiles:p.intMiles??null,intDays:p.intDays??null,dueDate:has(p.intDays)?addDays(o.doneDate,p.intDays):'',dueMiles:has(p.intMiles)&&has(o.doneMiles)?o.doneMiles+Number(p.intMiles):null,done:false,updated:Date.now()});
       if(t&&has(o.doneMiles)&&(!has(t.miles)||o.doneMiles>t.miles)){const tb={...t};delete tb.id;await put('trucks',t.id,{...tb,miles:o.doneMiles})}
-      if(has(o.cost)&&o.cost>0)await put('expenses',null,{date:o.doneDate,amount:o.cost,category:'PM service',truck:p.truck||'',vendor:o.vendor||'',notes:p.service,updated:Date.now()});
+      if(has(o.cost)&&o.cost>0)await put('expenses',null,{date:o.doneDate,amount:o.cost,category:'PM service',pay:o.pay||'',truck:p.truck||'',vendor:o.vendor||'',notes:p.service,updated:Date.now()});
       closeOv();
     }catch(x){ferr('Could not save. Try again.');btn.disabled=false;btn.textContent='Complete PM'}
   });
@@ -584,6 +595,8 @@ document.addEventListener('click',e=>{
   else if(a==='ics')addCal(b.dataset.id);
   else if(a==='print')openPrint(b.dataset.r);
   else if(a==='notif')enableNotif();
+  else if(a==='settings')openSettings();
+  else if(a==='bg')setBg({bg:b.dataset.v});
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='qs'){q.parts=e.target.value;renderParts();const el=$('#qs');el.focus();el.setSelectionRange(el.value.length,el.value.length)}
@@ -695,7 +708,8 @@ async function buildPrint(r,v,p,f,t,pics){
     const sum=l=>l.reduce((s,x)=>s+(Number(x.amount)||0),0);
     const cats=CATS.map(c=>[c,sum(a.filter(x=>(x.category||'Other')===c))]).filter(c=>c[1]>0);
     h+=a.length?`<h2>Summary by category</h2><table>${cats.map(([c,n])=>`<tr><td>${esc(c)}</td><td class="n">${fM(n)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${fM(sum(a))}</td></tr></table>
-    <h2>All expenses</h2><table><tr><th>Date</th><th>Vendor / shop</th><th>Category</th><th>Vehicle</th><th>Notes</th><th>Receipt</th><th class="n">Amount</th></tr>${a.map(x=>`<tr><td>${fD(x.date)}</td><td>${esc(x.vendor||'')}</td><td>${esc(x.category||'')}</td><td>${esc(tName(x.truck))}</td><td>${esc(x.notes||'')}</td><td>${x.receiptDoc||x.receiptId?'Yes':''}</td><td class="n">${fM(x.amount)}</td></tr>`).join('')}<tr class="tot"><td colspan="6">${a.length} expense${a.length>1?'s':''}</td><td class="n">${fM(sum(a))}</td></tr></table>`:'<p>No expenses in this period.</p>';
+    ${a.some(x=>x.pay)?`<h2>Summary by payment method</h2><table>${[...new Set(a.map(x=>x.pay||'Not set'))].map(m=>[m,sum(a.filter(x=>(x.pay||'Not set')===m))]).sort((p,q)=>q[1]-p[1]).map(([m,n])=>`<tr><td>${esc(m)}</td><td class="n">${fM(n)}</td></tr>`).join('')}</table>`:''}
+    <h2>All expenses</h2><table><tr><th>Date</th><th>Vendor / shop</th><th>Category</th><th>Vehicle</th><th>Paid with</th><th>Notes</th><th>Receipt</th><th class="n">Amount</th></tr>${a.map(x=>`<tr><td>${fD(x.date)}</td><td>${esc(x.vendor||'')}</td><td>${esc(x.category||'')}</td><td>${esc(tName(x.truck))}</td><td>${esc(x.pay||'')}</td><td>${esc(x.notes||'')}</td><td>${x.receiptDoc||x.receiptId?'Yes':''}</td><td class="n">${fM(x.amount)}</td></tr>`).join('')}<tr class="tot"><td colspan="7">${a.length} expense${a.length>1?'s':''}</td><td class="n">${fM(sum(a))}</td></tr></table>`:'<p>No expenses in this period.</p>';
     if(pics)for(const x of a)if(x.receiptDoc)imgs.push([x.receiptDoc,fD(x.date)+' · '+(x.vendor||x.category||'Expense')+' · '+fM(x.amount)]);
   }
   const box=$('#print');box.innerHTML=h;
@@ -771,6 +785,52 @@ async function restore(text){
     for(const r of clean(d[c]))await ucol(c).doc(r.id).set(strip(r));
   }
 }
+/* ---------- settings: background ---------- */
+const BGS=[
+ ['none','Plain',''],
+ ['hazard','Hazard stripe','repeating-linear-gradient(-45deg,#f5b800 0 40px,#1b1c1f 40px 80px)'],
+ ['plate','Diamond plate','repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.16) 10px 13px),repeating-linear-gradient(-45deg,transparent 0 10px,rgba(0,0,0,.2) 10px 13px),linear-gradient(135deg,#a3a9b1,#4a4f57)'],
+ ['highway','Night highway','linear-gradient(180deg,#070b1f 0%,#1d2a5a 42%,#f08a3c 60%,#2b2b30 60.5%,#151517 100%)'],
+ ['carbon','Carbon fiber','linear-gradient(27deg,#151515 5px,transparent 5px) 0 5px/20px 20px,linear-gradient(207deg,#151515 5px,transparent 5px) 10px 0/20px 20px,linear-gradient(27deg,#262626 5px,transparent 5px) 0 10px/20px 20px,linear-gradient(207deg,#262626 5px,transparent 5px) 10px 5px/20px 20px,linear-gradient(90deg,#1b1b1b 10px,transparent 10px) 0 0/20px 20px,#131313'],
+ ['blueprint','Blueprint','linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px) 0 0/24px 24px,#1d4f91'],
+ ['sunset','Sunset road','linear-gradient(170deg,#ff7e5f 0%,#feb47b 38%,#c2547a 62%,#2d2440 100%)'],
+ ['chrome','Chrome','linear-gradient(180deg,#f4f5f7 0%,#9aa1aa 30%,#e9ebee 48%,#6c737c 70%,#d5d8dc 100%)']];
+const DIMS={light:.35,med:.62,strong:.82};
+let ST={bg:'none',dim:'med'},bgPhoto='';
+try{ST={...ST,...JSON.parse(localStorage.getItem('mmr-set')||'{}')};bgPhoto=localStorage.getItem('mmr-bgphoto')||''}catch(e){}
+function applyBg(){
+  const el=$('#bgl'),pre=BGS.find(b=>b[0]===ST.bg);
+  let v='';if(ST.bg==='photo'&&/^data:image\/(jpeg|png|webp|gif);/.test(bgPhoto))v=`center/cover no-repeat url("${bgPhoto}")`;else if(pre)v=pre[2];
+  el.style.background=v||'';document.body.classList.toggle('bgon',!!v);
+  el.style.setProperty('--dim',DIMS[ST.dim]??.62);
+}
+function keepLocal(){try{localStorage.setItem('mmr-set',JSON.stringify(ST));if(bgPhoto)localStorage.setItem('mmr-bgphoto',bgPhoto);else localStorage.removeItem('mmr-bgphoto')}catch(e){}}
+async function setBg(o){
+  ST={...ST,...o};applyBg();keepLocal();if(ovKind==='settings')openSettings();
+  if(uid)try{await ucol('meta').doc('settings').set({bg:ST.bg,dim:ST.dim})}catch(e){}
+}
+async function loadSettings(){
+  try{const d=await ucol('meta').doc('settings').get(),v=d.exists?d.data():{};
+    const p=await ucol('meta').doc('bgphoto').get();
+    bgPhoto=p.exists&&typeof p.data().data==='string'?p.data().data:'';
+    ST={...ST,bg:v.bg||'none',dim:v.dim||'med'};
+  }catch(e){}
+  applyBg();keepLocal();
+}
+function openSettings(){
+  const tile=(v,lab,css)=>`<button type="button" data-act="bg" data-v="${v}" aria-pressed="${ST.bg===v}" style="background:${css||'var(--panel)'}"><span>${esc(lab)}</span></button>`;
+  const h=`<h3 class="sh3" style="margin-top:0">Background</h3>
+  <div class="bgt">${BGS.map(b=>tile(b[0],b[1],b[2])).join('')}${bgPhoto?tile('photo','My photo',`center/cover no-repeat url("${bgPhoto}")`):''}</div>
+  <div class="pick" style="margin-top:14px"><label class="cam" for="bgf">${bgPhoto?'Choose a different photo':'Choose from photos'}</label><input id="bgf" type="file" accept="image/*">${bgPhoto?'<button class="btn mini" type="button" id="bgrm">Remove my photo</button>':''}<span class="sub" id="bgst">Your photo is saved to your account, so it follows you to any phone you sign in on.</span></div>
+  <div class="fld w" style="margin-top:14px"><label for="bgd">Dim the background so text stays easy to read</label><select id="bgd">${[['light','Light'],['med','Medium'],['strong','Strong']].map(([k,l])=>`<option value="${k}"${ST.dim===k?' selected':''}>${l}</option>`).join('')}</select></div>`;
+  openOv('Settings',h,'settings');
+  $('#bgd').addEventListener('change',e=>setBg({dim:e.target.value}));
+  $('#bgf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const st=$('#bgst');st.textContent='Saving photo…';
+    try{const data=await shrink(f);if(uid)await ucol('meta').doc('bgphoto').set({data,updated:Date.now()});bgPhoto=data;await setBg({bg:'photo'})}
+    catch(x){st.textContent=x&&x.big?x.big:'Could not save that photo. Try another one.'}});
+  const rm=$('#bgrm');if(rm)rm.addEventListener('click',async()=>{bgPhoto='';try{if(uid)await ucol('meta').doc('bgphoto').delete()}catch(e){}await setBg({bg:ST.bg==='photo'?'none':ST.bg})});
+}
+applyBg();
 function showAuth(on){$('#auth').hidden=!on;document.querySelector('.top').hidden=on;document.querySelector('.tabs').hidden=on;document.querySelector('main').hidden=on}
 function authErr(e){const m={'auth/invalid-email':'That email address is not valid.','auth/missing-password':'Enter your password.','auth/weak-password':'Use a password with at least 8 characters.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Create one first.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your signal and try again.'};const el=$('#aerr');el.textContent=m[e&&e.code]||'Something went wrong. Try again.';el.hidden=false}
 (async()=>{
@@ -792,7 +852,7 @@ function authErr(e){const m={'auth/invalid-email':'That email address is not val
     let ok=false;timer=setTimeout(()=>{if(!ok&&uid===u.uid)msg("Can't reach your records yet. They'll appear once you have signal.")},12000);
     for(const col of Object.keys(C))unsubs.push(ucol(col).onSnapshot({includeMetadataChanges:true},s=>{C[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache&&!ok){ok=true;clearTimeout(timer);msg('')}render();if(ok)checkNotify()},()=>{clearTimeout(timer);msg("Couldn't load your records. Close and reopen MMR.")}));
     try{const m=await ucol('meta').doc('backup').get();lastBackup=m.exists?m.data().at:0}catch(e){}
-    loaded=4;render();
+    loaded=4;render();loadSettings();
   });
 })();
 }
