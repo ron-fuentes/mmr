@@ -57,6 +57,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--yel);outline-offset
 </div></header>
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-tab="pm" aria-selected="true">Next PM</button>
+  <button class="tab" role="tab" data-tab="sys" aria-selected="false">Systems</button>
   <button class="tab" role="tab" data-tab="parts" aria-selected="false">Parts</button>
   <button class="tab" role="tab" data-tab="expenses" aria-selected="false">Expenses</button>
 </div></nav>
@@ -101,9 +102,23 @@ details.hist{margin-top:22px}details.hist summary{cursor:pointer;font-weight:600
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
 .bar i{display:block;height:12px;border-radius:6px;background:var(--yel)}
 .bar span:last-child{white-space:nowrap;font-weight:600}
+.map{background:var(--asph);border-radius:16px;padding:10px 10px 4px;margin-bottom:14px;position:relative}
+.map svg{display:block;width:100%;height:auto}
+.map .hs{cursor:pointer}.map .hs:focus{outline:none}.map .hs:focus-visible circle.r{stroke:#fff;stroke-width:4}
+.map .hs circle.p{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(.6);opacity:.8}to{transform:scale(1.8);opacity:0}}
+.map .hint{color:#c9cbcf;font-size:14px;margin:4px 4px 6px}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.sb{display:grid;gap:4px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);min-height:96px;border-top:6px solid var(--line)}
+.sb.over{border-top-color:var(--red)}.sb.soon{border-top-color:var(--amb)}.sb.ok{border-top-color:var(--ok)}
+.sb b{font:700 22px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.sb small{color:var(--mute);font-size:14px}
+.sh3{font-size:22px;margin:18px 0 6px}
+.tips{margin:0;padding-left:20px}.tips li{margin:4px 0}
 </style>
 <main class="wrap">
   <section id="pm" role="tabpanel"></section>
+  <section id="sys" role="tabpanel" hidden></section>
   <section id="parts" role="tabpanel" hidden></section>
   <section id="expenses" role="tabpanel" hidden></section>
 </main>
@@ -254,13 +269,34 @@ const MODELS={
  'Hyundai Translead':['HT Composite dry van','ThermoTech reefer']
 };
 const MAKES=Object.keys(MODELS).concat(['Acura','Audi','Buick','Cadillac','Chrysler','Infiniti','Lincoln','Mitsubishi','Harley-Davidson','Stoughton','Fontaine','Vanguard','Other']).sort();
+/* truck systems: records are tied by their System field, or by words in their name when it's left on Auto */
+const SYS=[
+ {k:'engine',name:'Engine',x:150,y:168,kw:['oil','coolant','antifreeze','air filter','fuel filter','injector','turbo','belt','water pump','radiator','thermostat','egr','engine','battery','batteries','alternator','starter','hose'],
+  tips:['Change oil and filters on schedule; note the odometer each time.','Check coolant level and condition; look for leaks at hoses and the water pump.','Watch oil pressure and coolant temp gauges on every trip.','Replace the air filter when the restriction indicator says so.']},
+ {k:'atd',name:'Aftertreatment (ATD)',x:425,y:262,kw:['dpf','doc','scr','def','regen','aftertreatment','nox','exhaust','dosing','diesel exhaust fluid'],
+  tips:['The DPF traps soot; regens burn it off. Do a parked regen when the dash asks for one.','Use only API-certified DEF and keep the DEF tank topped up: running low causes a derate.','DPF cleaning intervals depend on your engine and duty cycle: check the engine manual.','Many derate warnings start here, so read the fault code before driving on.']},
+ {k:'trans',name:'Transmission',x:300,y:214,kw:['transmission','trans fluid','clutch','dt12','gear','shift'],
+  tips:['Check transmission fluid on the interval in your manual.','Watch for slipping, hard shifts or grinding.','On manuals, keep the clutch adjusted; on automated (DT12), note any shift faults.']},
+ {k:'chassis',name:'Chassis',x:640,y:212,kw:['grease','differential','diff','axle','suspension','tire','tires','wheel','fifth wheel','kingpin','u-joint','driveshaft','spring','shock','alignment','steering','air bag'],
+  tips:['Grease the fifth wheel, kingpin, U-joints and spring pins.','Check tire pressure, tread and lug nuts at every PM.','Inspect suspension air bags and shocks for leaks or damage.','Check axle and differential oil levels.']},
+ {k:'brakes',name:'Air brakes',x:558,y:300,kw:['brake','brakes','air dryer','slack','chamber','abs','air tank','compressor','lining','drum','rotor'],
+  tips:['Drain the air tanks if you don\'t have automatic drains.','Check slack adjuster stroke and brake lining thickness.','Do the air leak test on pre-trip.','Replace the air dryer cartridge on schedule.']},
+ {k:'cab',name:'Cab inside',x:262,y:118,kw:['hvac','a/c','heater','seat','wiper','dash','cab','apu','windshield','gauge'],
+  tips:['Replace the cab air filter; check A/C and heat before the season changes.','Check wipers, washer fluid, horn and seat belts.','Don\'t ignore dash warning lights: note them here with the date.']},
+ {k:'body',name:'Body & lights',x:405,y:104,kw:['body','mirror','light','lights','lamp','fairing','door','mud flap','reefer','paint','sleeper','reflective'],
+  tips:['Walk around for lights, reflectors and mirrors before every trip.','Check fairings, mud flaps, doors and latches.','Keep DOT reflective tape clean and intact.']}];
+const SYSRE=Object.fromEntries(SYS.map(s=>[s.k,new RegExp('\\b('+s.kw.map(w=>w.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+')s?\\b','i')]));
+const SYSPRI=['atd','brakes','trans','chassis','cab','body','engine'];
+const sysName=k=>(SYS.find(s=>s.k===k)||{}).name||'';
+const sysOf=r=>{if(r.system&&SYSRE[r.system])return r.system;const t=[r.service,r.desc,r.notes,r.category,r.partNo].filter(Boolean).join(' ');const k=SYSPRI.find(k=>SYSRE[k].test(t));return k||''};
+const SYSOPTS=()=>[['','Auto (from the name)']].concat(SYS.map(s=>[s.k,s.name]));
 const vLabel=t=>{const n=[t.year,t.make,t.model].filter(Boolean).join(' ')||t.desc||'';return (t.unit?'#'+t.unit:'')+(n?(t.unit?' · ':'')+n:'')||'Vehicle'};
 const TRK=()=>[['','No vehicle / shop']].concat(C.trucks.map(t=>[t.id,vLabel(t)]));
 const F={
  truck:[['type','Vehicle type','select',{opts:()=>TYPES.map(c=>[c,c])}],['unit','Unit # or nickname','text',{req:1}],['make','Make','text',{list:'mk'}],['model','Model','text',{list:'md'}],['year','Year','number'],['miles','Current odometer (mi)','number'],['vin','VIN','text'],['plate','Plate','text']],
- pm:[['service','Service','text',{req:1,list:'svc',w:1}],['truck','Vehicle','select',{opts:TRK,w:1}],['lastDate','Date last done','date'],['lastMiles','Miles when done','number'],['dueDate','Next due date','date'],['dueMiles','Next due at (mi)','number'],['intMiles','Repeat every (mi)','number'],['intDays','Repeat every (days)','number'],['notes','Notes','area',{w:1}]],
- part:[['partNo','Part number','text',{req:1}],['qty','Quantity','number'],['desc','Description','text',{w:1}],['truck','Vehicle','select',{opts:TRK}],['vendor','Vendor','text'],['cost','Cost each ($)','number'],['date','Date bought / installed','date'],['notes','Notes','area',{w:1}],['photo','Photo of part or label','file',{w:1}]],
- expense:[['date','Date','date',{req:1}],['amount','Amount ($)','number',{req:1}],['category','Category','select',{opts:()=>CATS.map(c=>[c,c])}],['truck','Vehicle','select',{opts:TRK}],['vendor','Vendor / shop','text',{w:1}],['notes','Notes','area',{w:1}],['receipt','Receipt','file',{w:1}]],
+ pm:[['service','Service','text',{req:1,list:'svc',w:1}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['lastDate','Date last done','date'],['lastMiles','Miles when done','number'],['dueDate','Next due date','date'],['dueMiles','Next due at (mi)','number'],['intMiles','Repeat every (mi)','number'],['intDays','Repeat every (days)','number'],['notes','Notes','area',{w:1}]],
+ part:[['partNo','Part number','text',{req:1}],['qty','Quantity','number'],['desc','Description','text',{w:1}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['vendor','Vendor','text'],['cost','Cost each ($)','number'],['date','Date bought / installed','date'],['notes','Notes','area',{w:1}],['photo','Photo of part or label','file',{w:1}]],
+ expense:[['date','Date','date',{req:1}],['amount','Amount ($)','number',{req:1}],['category','Category','select',{opts:()=>CATS.map(c=>[c,c])}],['truck','Vehicle','select',{opts:TRK}],['system','Truck system','select',{opts:SYSOPTS}],['vendor','Vendor / shop','text',{w:1}],['notes','Notes','area',{w:1}],['receipt','Receipt','file',{w:1}]],
  done:[['doneDate','Date done','date',{req:1}],['doneMiles','Odometer (mi)','number'],['cost','Cost ($)','number'],['vendor','Shop / vendor','text']]
 };
 const COL={truck:'trucks',pm:'pms',part:'parts',expense:'expenses'};
@@ -371,6 +407,68 @@ function renderExp(){
   $('#expenses').innerHTML=h;
 }
 
+/* ---------- systems (truck map) ---------- */
+function sysData(k){
+  const pms=byTruck(C.pms).filter(p=>sysOf(p)===k);
+  const open=pms.filter(p=>!p.done).map(p=>({p,st:status(p)})).sort((a,b)=>rank[a.st.s]-rank[b.st.s]||(a.st.dl??1e9)-(b.st.dl??1e9));
+  const hist=pms.filter(p=>p.done).sort((a,b)=>(b.doneDate||'').localeCompare(a.doneDate||''));
+  const parts=byTruck(C.parts).filter(p=>sysOf(p)===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const exp=byTruck(C.expenses).filter(e=>sysOf(e)===k).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const s=open.length?open[0].st.s:'';
+  return{open,hist,parts,exp,s};
+}
+const wheel=(x)=>`<g><circle cx="${x}" cy="282" r="46" fill="#0e0f11"/><circle cx="${x}" cy="282" r="29" fill="#9aa0a8"/><circle cx="${x}" cy="282" r="22" fill="#7b8189"/><circle cx="${x}" cy="282" r="8" fill="#3a3d44"/></g>`;
+function truckSVG(data){
+  const col={over:'#ff6f5e',soon:'#ffc44d',ok:'#72d08c','':'#f5b800'};
+  const hs=SYS.map(s=>{const d=data[s.k],c=col[d.s],n=d.open.length;
+    return `<g class="hs" role="button" tabindex="0" data-act="sys" data-s="${s.k}" aria-label="${esc(s.name)}: ${n} open PM${n===1?'':'s'}"><circle cx="${s.x}" cy="${s.y}" r="36" fill="transparent"/><circle class="p" cx="${s.x}" cy="${s.y}" r="20" fill="${c}"/><circle class="r" cx="${s.x}" cy="${s.y}" r="21" fill="${c}" stroke="#1b1c1f" stroke-width="4"/><text x="${s.x}" y="${s.y+8}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="#17181a">${n||''}</text></g>`}).join('');
+  return `<svg viewBox="18 14 770 322" role="group" aria-label="Truck systems map">
+  <ellipse cx="400" cy="328" rx="380" ry="8" fill="#000" opacity=".35"/>
+  <rect x="70" y="226" width="680" height="14" rx="3" fill="#3a3d44"/>
+  <rect x="588" y="212" width="104" height="14" rx="4" fill="#2a2d33"/><rect x="630" y="204" width="20" height="10" rx="2" fill="#2a2d33"/>
+  <path d="M342 228 L548 268" stroke="#55595f" stroke-width="7"/>
+  <path d="M40 236 L40 176 Q42 150 72 146 L206 134 L214 236 Z" fill="#5d7088"/>
+  <path d="M60 150 Q120 140 206 134 L206 142 Q120 148 62 158 Z" fill="#7f93ab"/>
+  <rect x="32" y="168" width="14" height="60" rx="3" fill="#24272c"/><path d="M34 178h10M34 188h10M34 198h10M34 208h10M34 218h10" stroke="#5b6068" stroke-width="2"/>
+  <rect x="46" y="194" width="26" height="12" rx="4" fill="#e9edf2"/>
+  <rect x="30" y="226" width="40" height="12" rx="4" fill="#3a3d44"/>
+  <path d="M204 236 L204 122 L250 70 L332 64 L332 236 Z" fill="#5d7088"/>
+  <path d="M216 122 L254 80 L304 76 L304 122 Z" fill="#1f2a36"/><path d="M226 116 L256 84 L276 82" stroke="#8fb0d0" stroke-width="3" fill="none" opacity=".5"/>
+  <rect x="252" y="128" width="72" height="96" rx="6" fill="none" stroke="#3f4e60" stroke-width="3"/><rect x="306" y="168" width="12" height="4" rx="2" fill="#2a2d33"/>
+  <path d="M332 236 L332 58 Q332 46 346 45 L470 42 Q482 42 482 56 L482 236 Z" fill="#53657c"/>
+  <path d="M250 70 Q300 28 474 38 L474 45 L332 50 L332 64 Z" fill="#7f93ab"/>
+  <rect x="352" y="80" width="40" height="22" rx="5" fill="#1f2a36"/>
+  <rect x="486" y="34" width="12" height="194" rx="5" fill="#b9bcc2"/><rect x="484" y="30" width="16" height="8" rx="2" fill="#8d9197"/>
+  <rect x="236" y="240" width="124" height="44" rx="21" fill="#c9ccd1"/><path d="M262 242v40M334 242v40" stroke="#a7abb1" stroke-width="2"/>
+  <rect x="372" y="238" width="98" height="50" rx="6" fill="#d7d9dd"/><path d="M384 250h74M384 262h74M384 274h50" stroke="#b0b4ba" stroke-width="3"/>
+  <rect x="722" y="246" width="8" height="54" rx="2" fill="#24272c"/>
+  ${wheel(140)}${wheel(558)}${wheel(668)}
+  ${hs}</svg>`;
+}
+function renderSys(){
+  const data=Object.fromEntries(SYS.map(s=>[s.k,sysData(s.k)]));
+  const vt=truck?truckOf(truck):null;
+  let h=`<div class="head"><h2>Systems</h2></div>
+  <div class="map"><p class="hint">${esc(vt?vLabel(vt):'All vehicles')} · Tap a dot to see that system's PMs, parts and spending.</p>${truckSVG(data)}</div>
+  <div class="sysg">${SYS.map(s=>{const d=data[s.k];const sub=d.open.length?(d.s==='over'?'Overdue':d.s==='soon'?'Due soon':d.open.length+' scheduled'):(d.hist.length?'Last done '+fD(d.hist[0].doneDate):'No records yet');
+    return `<button class="sb ${d.s}" data-act="sys" data-s="${s.k}"><b>${esc(s.name)}</b><small>${esc(sub)}</small><small>${d.parts.length} part${d.parts.length===1?'':'s'} · ${fM(d.exp.reduce((t,e)=>t+(Number(e.amount)||0),0))}</small></button>`}).join('')}</div>`;
+  $('#sys').innerHTML=h;
+}
+function openSys(k){
+  const s=SYS.find(x=>x.k===k);if(!s)return;
+  const d=sysData(k),vt=truck?truckOf(truck):null,y=today().slice(0,4);
+  const sum=a=>a.reduce((t,e)=>t+(Number(e.amount)||0),0);
+  const li=(attrs,a,b,c)=>`<button class="li" ${attrs}><span class="pn">${esc(a)}</span><span class="amt">${esc(b)}</span><span class="sub">${esc(c)}</span></button>`;
+  let h=`<p class="sub" style="margin:0 0 10px">${esc(vt?vLabel(vt):'All vehicles')}</p>
+  <div class="acts"><button class="add" data-act="add" data-k="pm" data-sys="${k}">+ PM</button><button class="btn" data-act="add" data-k="part" data-sys="${k}">+ Part</button><button class="btn" data-act="add" data-k="expense" data-sys="${k}">+ Expense</button></div>`;
+  h+=`<h3 class="sh3">Open PMs (${d.open.length})</h3>`+(d.open.length?'<div class="list">'+d.open.map(({p,st})=>li(`data-act="edit" data-k="pm" data-id="${esc(p.id)}"`,p.service,st.s==='over'?'Overdue':st.s==='soon'?'Due soon':'Scheduled',[tName(p.truck),p.dueDate?'due '+fD(p.dueDate):'',has(p.dueMiles)?'at '+fN(p.dueMiles)+' mi':''].filter(Boolean).join(' · '))).join('')+'</div>':'<p class="sub">Nothing scheduled for this system.</p>');
+  h+=`<h3 class="sh3">Done (${d.hist.length})</h3>`+(d.hist.length?'<div class="list">'+d.hist.slice(0,8).map(p=>li(`data-act="edit" data-k="pm" data-id="${esc(p.id)}"`,p.service,fD(p.doneDate),[tName(p.truck),has(p.doneMiles)?fN(p.doneMiles)+' mi':'',has(p.cost)?fM(p.cost):''].filter(Boolean).join(' · '))).join('')+'</div>':'<p class="sub">No completed PMs yet.</p>');
+  h+=`<h3 class="sh3">Parts (${d.parts.length})</h3>`+(d.parts.length?'<div class="list">'+d.parts.slice(0,10).map(p=>li(`data-act="edit" data-k="part" data-id="${esc(p.id)}"`,p.partNo,has(p.cost)?fM(p.cost):'',[p.desc,p.vendor,tName(p.truck),fD(p.date)].filter(Boolean).join(' · '))).join('')+'</div>':'<p class="sub">No part numbers saved for this system.</p>');
+  h+=`<h3 class="sh3">Spending</h3><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>${fM(sum(d.exp.filter(e=>(e.date||'').startsWith(y))))}</b><small>${y} so far</small></div><div class="stat"><b>${fM(sum(d.exp))}</b><small>All time</small></div></div>`+(d.exp.length?'<div class="list">'+d.exp.slice(0,8).map(e=>li(`data-act="edit" data-k="expense" data-id="${esc(e.id)}"`,e.vendor||e.category||'Expense',fM(e.amount),[fD(e.date),e.category,tName(e.truck),e.notes].filter(Boolean).join(' · '))).join('')+'</div>':'');
+  h+=`<h3 class="sh3">What to check</h3><ul class="tips">${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  <p class="sub" style="margin-top:14px">Records show here when their Truck system is set to ${esc(s.name)}, or when it's on Auto and the name has words like “${esc(s.kw.slice(0,3).join('”, “'))}”.</p>`;
+  openOv(s.name,h,'sys:'+k);
+}
 function renderTF(){
   const sel=$('#tf');if(truck&&!truckOf(truck)&&loaded>=4)truck='';
   sel.innerHTML='<option value="">All vehicles</option>'+C.trucks.slice().sort((a,b)=>String(a.unit).localeCompare(String(b.unit),undefined,{numeric:true})).map(t=>`<option value="${esc(t.id)}">${esc(vLabel(t))}</option>`).join('');
@@ -379,9 +477,10 @@ function renderTF(){
 function render(){
   renderTF();
   const f=document.activeElement&&document.activeElement.id,pos=f&&document.activeElement.selectionStart;
-  renderPM();renderParts();renderExp();
+  renderPM();renderSys();renderParts();renderExp();
   if(f==='qs'||f==='qe'){const el=$('#'+f);el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}
   if(!$('#ov').hidden&&ovKind==='trucks')openTrucks();
+  if(!$('#ov').hidden&&ovKind.startsWith('sys:'))openSys(ovKind.slice(4));
   nudge();
   if(uid&&loaded)checkNotify();
 }
@@ -399,9 +498,9 @@ function fieldHTML([k,l,t,o={}],v){
   else c=`<input id="${id}" name="${k}" type="${t}"${t==='number'?' inputmode="decimal" step="any" min="0"':''}${o.list?` list="${o.list}"`:''} value="${esc(v)}"${req}>`;
   return `<div class="fld${w}"><label for="${id}">${esc(l)}${o.req?' *':''}</label>${c}</div>`;
 }
-function openForm(kind,id){
+function openForm(kind,id,sys){
   const col=COL[kind],rec=id?C[col].find(x=>x.id===id):null;
-  const vals=rec||{date:today(),truck:truck,category:'Parts',qty:1};
+  const vals=rec||{date:today(),truck:truck,category:'Parts',qty:1,system:sys||''};
   const AK=kind==='expense'?'receipt':kind==='part'?'photo':null,DK=AK==='receipt'?'receiptDoc':'photoDoc';
   if(AK&&rec)vals[AK]=rec[DK]||rec.receiptId||'';
   let h=`<form id="frm" novalidate>${F[kind].map(f=>fieldHTML(f,vals[f[0]])).join('')}`;
@@ -475,7 +574,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
   if(b.dataset.tab)return show(b.dataset.tab,true);
   const a=b.dataset.act;
-  if(a==='add')openForm(b.dataset.k);
+  if(a==='add')openForm(b.dataset.k,null,b.dataset.sys);
+  else if(a==='sys')openSys(b.dataset.s);
   else if(a==='edit')openForm(b.dataset.k,b.dataset.id);
   else if(a==='done')openDone(b.dataset.id);
   else if(a==='trucks')openTrucks();
@@ -492,10 +592,10 @@ document.addEventListener('input',e=>{
 $('#tf').addEventListener('change',e=>{truck=e.target.value;try{localStorage.setItem('mmr-truck',truck)}catch(x){}render()});
 $('#ovX').addEventListener('click',closeOv);
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv();const h=e.target.closest&&e.target.closest('.hs');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSys(h.dataset.s)}});
 function show(t,push){
-  if(!['pm','parts','expenses'].includes(t))t='pm';tab=t;
-  for(const s of ['pm','parts','expenses'])$('#'+s).hidden=s!==t;
+  if(!['pm','sys','parts','expenses'].includes(t))t='pm';tab=t;
+  for(const s of ['pm','sys','parts','expenses'])$('#'+s).hidden=s!==t;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   if(push&&location.hash!=='#'+t)location.hash=t;
 }
